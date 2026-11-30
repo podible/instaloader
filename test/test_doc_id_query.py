@@ -87,10 +87,43 @@ class TestDocIdQuery(unittest.TestCase):
             status_code=302, is_redirect=True, headers={"location": "https://www.instagram.com/?next=%2F&fb_dtsg=x"}
         )
 
-        with self.assertRaisesRegex(AbortDownloadException, r"redirected to https://www.instagram.com/$"):
+        with self.assertRaisesRegex(
+            AbortDownloadException, r"redirected to https://www.instagram.com/ \(login_required\)$"
+        ):
             self.context.doc_id_graphql_query("123", {})
         self.assertFalse(self.page.call_args.kwargs["allow_redirects"])
         self.assertEqual(self.sent, [])
+
+    def test_home_page_redirected_elsewhere_names_the_target_only(self):
+        self.page_response = MagicMock(
+            status_code=302, is_redirect=True, headers={"location": "https://www.instagram.com/consent/?next=%2F"}
+        )
+
+        with self.assertRaisesRegex(AbortDownloadException, r"redirected to https://www.instagram.com/consent/$"):
+            self.context.doc_id_graphql_query("123", {})
+
+    def test_suspended_session_aborts_with_checkpoint(self):
+        self.page_response = MagicMock(
+            status_code=400, is_redirect=False, url="https://www.instagram.com/", text="{}",
+            json=lambda: {"message": "checkpoint_required", "lock": False, "status": "fail",
+                          "checkpoint_url": "https://www.instagram.com/accounts/suspended/?next=%2F"},
+        )
+
+        with self.assertRaisesRegex(
+            AbortDownloadException,
+            r"responded with checkpoint_required to https://www.instagram.com/accounts/suspended/$",
+        ):
+            self.context.doc_id_graphql_query("123", {})
+        self.assertEqual(self.sent, [])
+
+    def test_other_bad_request_still_reports_missing_token(self):
+        self.page_response = MagicMock(
+            status_code=400, is_redirect=False, url="https://www.instagram.com/", text="{}",
+            json=lambda: {"message": "useragent mismatch", "status": "fail"},
+        )
+
+        with self.assertRaisesRegex(ConnectionException, r"fb_dtsg not found .*\(HTTP 400, 2 bytes\)"):
+            self.context.doc_id_graphql_query("123", {})
 
     def test_anonymous_query_skips_token(self):
         self.context.username = None

@@ -605,8 +605,20 @@ class InstaloaderContext:
                 resp = tmpsession.get('https://www.instagram.com/', allow_redirects=False)
             if resp.is_redirect:
                 # Dead sessions are bounced (e.g. instagram.com/ to itself, consent, accounts/suspended).
-                raise AbortDownloadException("https://www.instagram.com/ redirected to {}".format(
-                    _without_query(resp.headers['location'])))
+                location = _without_query(resp.headers['location'])
+                # Bounced to itself: Instagram no longer accepts the session's login.
+                logged_out = " (login_required)" if location == 'https://www.instagram.com/' else ""
+                raise AbortDownloadException(
+                    "https://www.instagram.com/ redirected to {}{}".format(location, logged_out))
+            if resp.status_code == 400:
+                # Suspended and challenged sessions get JSON instead of the page, e.g. "checkpoint_required" with
+                # checkpoint_url accounts/suspended/.
+                with suppress(json.decoder.JSONDecodeError):
+                    resp_json = resp.json()
+                    if resp_json.get('message') in ('checkpoint_required', 'challenge_required', 'login_required'):
+                        checkpoint_url = resp_json.get('checkpoint_url')
+                        raise AbortDownloadException("https://www.instagram.com/ responded with {}{}".format(
+                            resp_json['message'], " to " + _without_query(checkpoint_url) if checkpoint_url else ""))
             match = _FB_DTSG_RE.search(resp.text)
             if match is None:
                 raise ConnectionException("fb_dtsg not found on {} (HTTP {}, {} bytes)".format(
