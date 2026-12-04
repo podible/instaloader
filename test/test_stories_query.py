@@ -9,7 +9,7 @@ sys.path.insert(0, os.getcwd())
 from instaloader import Instaloader
 from instaloader.structures import Profile
 
-DOC_ID = "29170422829314651"
+DOC_ID = "39989351314045574"
 FRIENDLY_NAME = "PolarisStoriesV3ReelPageStandaloneQuery"
 
 
