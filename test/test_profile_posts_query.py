@@ -10,7 +10,7 @@ from instaloader.exceptions import (ConnectionException, ProfileNoPostsException
 from instaloader.structures import Profile
 
 CONNECTION = "xdt_api__v1__feed__user_timeline_graphql_connection"
-DOC_ID = "29156678094015645"
+DOC_ID = "29428875920113289"
 FRIENDLY_NAME = "PolarisProfilePostsQuery"
 EXPECTED_VARIABLES = {
     "data": {
@@ -21,6 +21,7 @@ EXPECTED_VARIABLES = {
         "latest_reel_media": True,
     },
     "username": "natgeo",
+    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisSEOIsCrawlerrelayprovider": False,

@@ -17,7 +17,7 @@ from .nodeiterator import FrozenNodeIterator, NodeIterator
 from .sectioniterator import SectionIterator
 
 # PolarisProfilePostsQuery as sent by the web app; Instagram flags stale doc_id/variable combinations as spam.
-_PROFILE_POSTS_DOC_ID = "29156678094015645"
+_PROFILE_POSTS_DOC_ID = "29428875920113289"
 _PROFILE_POSTS_FRIENDLY_NAME = "PolarisProfilePostsQuery"
 # The "field_exception" error the profile posts query answers with for a deleted, renamed or never existing username,
 # and for some sessions when the account is private.
@@ -30,6 +30,7 @@ _PROFILE_POSTS_DATA = {
     "latest_reel_media": True,
 }
 _PROFILE_POSTS_RELAY_PROVIDERS = {
+    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisSEOIsCrawlerrelayprovider": False,
@@ -38,7 +39,7 @@ _PROFILE_POSTS_RELAY_PROVIDERS = {
 }
 # PolarisProfilePageContentQuery as sent by the web app. The stale doc_id 26672929172408668 gets
 # feedback_required spam blocks.
-_PROFILE_PAGE_DOC_ID = "40158838120366999"
+_PROFILE_PAGE_DOC_ID = "29367295022924226"
 _PROFILE_PAGE_FRIENDLY_NAME = "PolarisProfilePageContentQuery"
 _PROFILE_PAGE_RELAY_PROVIDERS = {
     "__relay_internal__pv__PolarisCannesGuardianExperienceEnabledrelayprovider": True,
@@ -46,6 +47,7 @@ _PROFILE_PAGE_RELAY_PROVIDERS = {
     "__relay_internal__pv__PolarisProfileInformTreatmentBannerEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisWebSchoolsEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisProfileRingsGradientEnabledrelayprovider": True,
+    "__relay_internal__pv__PolarisDSA16EntrypointEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisRepostsConsumptionEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
 }
@@ -61,7 +63,7 @@ def _profile_page_query(context: InstaloaderContext, user_id: Union[int, str]) -
 
 # PolarisStoriesV3ReelPageStandaloneQuery as sent by the web app. Logged-in sessions that use the
 # legacy reels_media query_hash instead get feedback_required spam blocks.
-_STORIES_DOC_ID = "29170422829314651"
+_STORIES_DOC_ID = "39989351314045574"
 _STORIES_FRIENDLY_NAME = "PolarisStoriesV3ReelPageStandaloneQuery"
 _STORIES_RELAY_PROVIDERS = {
     "__relay_internal__pv__PolarisCommunityNoteStoriesLabelEnabledrelayprovider": True,
@@ -480,11 +482,18 @@ class Post:
     def _obtain_metadata(self):
         if not self._full_metadata_dict:
             resp = self._context.doc_id_graphql_query(
-                "27128499623469141",
+                "29146905781669282",
                 {
                     "shortcode": self.shortcode,
-                    "__relay_internal__pv__PolarisAIGMMediaWebLabelEnabledrelayprovider": False,
+                    "include_longform_landscape_cover": False,
+                    "__relay_internal__pv__PolarisDSA16EntrypointEnabledrelayprovider": False,
+                    "__relay_internal__pv__PolarisAdDebugToolEnabledrelayprovider": False,
+                    "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
+                    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+                    "__relay_internal__pv__PolarisThreadsStyleCommentsEnabledrelayprovider": False,
+                    "__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider": True,
                 },
+                friendly_name="PolarisPostRootQuery",
                 web_api=not self._context.is_logged_in,
             )
             web_info = (resp.get("data") or {}).get("xdt_api__v1__media__shortcode__web_info") or {}
