@@ -482,11 +482,18 @@ class Post:
     def _obtain_metadata(self):
         if not self._full_metadata_dict:
             resp = self._context.doc_id_graphql_query(
-                "27128499623469141",
+                "29146905781669282",
                 {
                     "shortcode": self.shortcode,
-                    "__relay_internal__pv__PolarisAIGMMediaWebLabelEnabledrelayprovider": False,
+                    "include_longform_landscape_cover": False,
+                    "__relay_internal__pv__PolarisDSA16EntrypointEnabledrelayprovider": False,
+                    "__relay_internal__pv__PolarisAdDebugToolEnabledrelayprovider": False,
+                    "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
+                    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+                    "__relay_internal__pv__PolarisThreadsStyleCommentsEnabledrelayprovider": False,
+                    "__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider": True,
                 },
+                friendly_name="PolarisPostRootQuery",
                 web_api=not self._context.is_logged_in,
             )
             web_info = (resp.get("data") or {}).get("xdt_api__v1__media__shortcode__web_info") or {}

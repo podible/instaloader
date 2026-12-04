@@ -175,10 +175,16 @@ class TestPostMetadataEndpoint(unittest.TestCase):
         return context.doc_id_graphql_query.call_args.kwargs
 
     def test_logged_out_post_query_uses_the_web_api(self):
-        self.assertEqual(self._queried_with(None), {"web_api": True})
+        self.assertEqual(
+            self._queried_with(None),
+            {"friendly_name": "PolarisPostRootQuery", "web_api": True},
+        )
 
     def test_logged_in_post_query_keeps_graphql_query(self):
-        self.assertEqual(self._queried_with("acct"), {"web_api": False})
+        self.assertEqual(
+            self._queried_with("acct"),
+            {"friendly_name": "PolarisPostRootQuery", "web_api": False},
+        )
 
 
 if __name__ == "__main__":
