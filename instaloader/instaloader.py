@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from functools import wraps
 from io import BytesIO
 from pathlib import Path
-from typing import Any, Callable, IO, Iterator, List, Optional, Set, Union, cast
+from typing import Any, Callable, Dict, IO, Iterator, List, Optional, Set, Union, cast
 from urllib.parse import urlparse
 
 import requests
@@ -25,7 +25,8 @@ from .nodeiterator import NodeIterator, resumable_iteration
 from .sectioniterator import SectionIterator
 from .structures import (Hashtag, Highlight, JsonExportable, Post, PostLocation, Profile, Story, StoryItem,
                          load_structure_from_file, save_structure_to_file, PostSidecarNode, TitlePic,
-                         _STORIES_DOC_ID, _STORIES_FRIENDLY_NAME, _STORIES_RELAY_PROVIDERS)
+                         _STORIES_DOC_ID, _STORIES_FRIENDLY_NAME, _STORIES_RELAY_PROVIDERS,
+                         _REELS_DOC_ID, _REELS_FRIENDLY_NAME, _REELS_PAGE_SIZE, _reels_query_variables)
 
 
 def _get_config_dir() -> str:
@@ -912,6 +913,25 @@ class Instaloader:
                                                         friendly_name=_STORIES_FRIENDLY_NAME)
             reels = stories["data"]["xdt_api__v1__feed__reels_media"]["reels_media"]
             yield from (Story.from_iphone_struct(self.context, reel) for reel in reels)
+
+    def get_reels_page(self, userid: int, after: Optional[str] = None) -> Dict[str, Any]:
+        """Get one page of a profile's reels tab: ``{"edges": [...], "page_info": {...}}``.
+
+        Unlike :meth:`Profile.get_reels`, it sends no request per reel; each edge's ``node.media`` holds the reel.
+
+        :param userid: ID of the profile.
+        :param after: ``page_info.end_cursor`` of the previous page, or None for the first page.
+        :raises BadResponseException: If the response has no clips connection, usually because the doc_id went stale.
+        """
+        variables = _reels_query_variables(userid)
+        if after is not None:
+            variables.update(after=after, before=None, first=_REELS_PAGE_SIZE, last=None)
+        response = self.context.doc_id_graphql_query(_REELS_DOC_ID, variables, friendly_name=_REELS_FRIENDLY_NAME)
+        connection = ((response.get("data") or {}).get("fetch__XDTUserDict") or {}).get("clips_connection")
+        if not connection or not isinstance(connection.get("edges"), list):
+            raise BadResponseException("reels response has no fetch__XDTUserDict.clips_connection edges: {}"
+                                       .format(json.dumps(response)[:200]))
+        return connection
 
     @_requires_login
     def download_stories(self,

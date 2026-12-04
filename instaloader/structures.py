@@ -69,6 +69,21 @@ _STORIES_RELAY_PROVIDERS = {
     "__relay_internal__pv__PolarisCommunityNoteStoriesLabelEnabledrelayprovider": True,
 }
 
+# PolarisProfileReelsTabContentQuery as sent by the web app. A stale doc_id returns no clips connection,
+# or feedback_required with spam true from some servers.
+_REELS_DOC_ID = "29454843627466162"
+_REELS_FRIENDLY_NAME = "PolarisProfileReelsTabContentQuery"
+_REELS_PAGE_SIZE = 12
+
+
+def _reels_query_variables(userid: int) -> Dict[str, Any]:
+    return {
+        "data": {"include_feed_video": True, "page_size": _REELS_PAGE_SIZE, "target_user_id": str(userid)},
+        "user_id": str(userid),
+        "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+        "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
+    }
+
 
 class PostSidecarNode(NamedTuple):
     """Item of a Sidecar Post."""
@@ -1571,16 +1586,15 @@ class Profile:
         self._obtain_metadata()
         return NodeIterator(
             context = self._context,
-            edge_extractor = lambda d: d['data']['xdt_api__v1__clips__user__connection_v2'],
+            edge_extractor = lambda d: d['data']['fetch__XDTUserDict']['clips_connection'],
             # Reels post info is incomplete relative to regular posts so we create a Post from the shortcode
             # and fetch the additional metadata with an additional API request per Reel
             node_wrapper = lambda n: Post.from_shortcode(context=self._context, shortcode=n["media"]["code"]),
-            query_variables = {'data': {
-                'page_size': 12, 'include_feed_video': True, "target_user_id": str(self.userid)}},
+            query_variables = _reels_query_variables(self.userid),
             query_referer = 'https://www.instagram.com/{0}/'.format(self.username),
             is_first = Profile._make_is_newest_checker(),
-            # fb_api_req_friendly_name=PolarisProfileReelsTabContentQuery_connection
-            doc_id = '7845543455542541',
+            doc_id = _REELS_DOC_ID,
+            doc_id_friendly_name = _REELS_FRIENDLY_NAME,
             query_hash = None,
         )
 
