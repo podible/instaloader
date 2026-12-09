@@ -8,12 +8,12 @@ sys.path.insert(0, os.getcwd())
 from instaloader import Instaloader
 from instaloader.exceptions import BadResponseException
 
-DOC_ID = "29454843627466162"
+DOC_ID = "29460803340213850"
 FRIENDLY_NAME = "PolarisProfileReelsTabContentQuery"
 FIRST_PAGE_VARIABLES = {
     "data": {"include_feed_video": True, "page_size": 12, "target_user_id": "12345"},
     "user_id": "12345",
-    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
 }
 CONNECTION = {
@@ -43,7 +43,7 @@ class TestReelsPage(unittest.TestCase):
 
         self.assertEqual(
             self.query.call_args.args[1],
-            {**FIRST_PAGE_VARIABLES, "after": "cursor", "before": None, "first": 12, "last": None},
+            {**FIRST_PAGE_VARIABLES, "after": "cursor", "first": 12},
         )
 
     def test_response_without_clips_connection_edges_raises(self):
