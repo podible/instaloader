@@ -17,7 +17,7 @@ from .nodeiterator import FrozenNodeIterator, NodeIterator
 from .sectioniterator import SectionIterator
 
 # PolarisProfilePostsQuery as sent by the web app; Instagram flags stale doc_id/variable combinations as spam.
-_PROFILE_POSTS_DOC_ID = "29428875920113289"
+_PROFILE_POSTS_DOC_ID = "29255230140785580"
 _PROFILE_POSTS_FRIENDLY_NAME = "PolarisProfilePostsQuery"
 # The "field_exception" error the profile posts query answers with for a deleted, renamed or never existing username,
 # and for some sessions when the account is private.
@@ -30,7 +30,8 @@ _PROFILE_POSTS_DATA = {
     "latest_reel_media": True,
 }
 _PROFILE_POSTS_RELAY_PROVIDERS = {
-    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
+    "__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisSEOIsCrawlerrelayprovider": False,
@@ -39,7 +40,7 @@ _PROFILE_POSTS_RELAY_PROVIDERS = {
 }
 # PolarisProfilePageContentQuery as sent by the web app. The stale doc_id 26672929172408668 gets
 # feedback_required spam blocks.
-_PROFILE_PAGE_DOC_ID = "29367295022924226"
+_PROFILE_PAGE_DOC_ID = "29640223342312053"
 _PROFILE_PAGE_FRIENDLY_NAME = "PolarisProfilePageContentQuery"
 _PROFILE_PAGE_RELAY_PROVIDERS = {
     "__relay_internal__pv__PolarisCannesGuardianExperienceEnabledrelayprovider": True,
@@ -482,14 +483,15 @@ class Post:
     def _obtain_metadata(self):
         if not self._full_metadata_dict:
             resp = self._context.doc_id_graphql_query(
-                "29146905781669282",
+                "30100713172854205",
                 {
                     "shortcode": self.shortcode,
                     "include_longform_landscape_cover": False,
                     "__relay_internal__pv__PolarisDSA16EntrypointEnabledrelayprovider": False,
                     "__relay_internal__pv__PolarisAdDebugToolEnabledrelayprovider": False,
                     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
-                    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+                    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
+                    "__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider": False,
                     "__relay_internal__pv__PolarisThreadsStyleCommentsEnabledrelayprovider": False,
                     "__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider": True,
                 },

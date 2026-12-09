@@ -27,7 +27,7 @@ from .structures import (Hashtag, Highlight, JsonExportable, Post, PostLocation,
                          load_structure_from_file, save_structure_to_file, PostSidecarNode, TitlePic,
                          _STORIES_DOC_ID, _STORIES_FRIENDLY_NAME, _STORIES_RELAY_PROVIDERS)
 
-_REELS_DOC_ID = "29454843627466162"
+_REELS_DOC_ID = "29460803340213850"
 _REELS_FRIENDLY_NAME = "PolarisProfileReelsTabContentQuery"
 _REELS_PAGE_SIZE = 12
 
@@ -929,11 +929,11 @@ class Instaloader:
         variables: Dict[str, Any] = {
             "data": {"include_feed_video": True, "page_size": _REELS_PAGE_SIZE, "target_user_id": str(userid)},
             "user_id": str(userid),
-            "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+            "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
             "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
         }
         if after is not None:
-            variables.update(after=after, before=None, first=_REELS_PAGE_SIZE, last=None)
+            variables.update(after=after, first=_REELS_PAGE_SIZE)
         response = self.context.doc_id_graphql_query(_REELS_DOC_ID, variables, friendly_name=_REELS_FRIENDLY_NAME)
         connection = ((response.get("data") or {}).get("fetch__XDTUserDict") or {}).get("clips_connection")
         if not connection or not isinstance(connection.get("edges"), list):
