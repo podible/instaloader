@@ -293,7 +293,7 @@ class Instaloader:
                  iphone_support: bool = True,
                  title_pattern: Optional[str] = None,
                  sanitize_paths: bool = False,
-                 proxies: Optional[dict[str]] = None):
+                 proxies: Optional[dict[str, str]] = None):
 
         self.context = InstaloaderContext(sleep, quiet, user_agent, max_connection_attempts,
                                           request_timeout, rate_controller, fatal_status_codes,
@@ -594,7 +594,7 @@ class Instaloader:
         if ((format_string_contains_key(self.dirname_pattern, 'profile') or
              format_string_contains_key(self.dirname_pattern, 'target') or
              format_string_contains_key(self.dirname_pattern, 'target_base'))):
-            profile_str = owner_profile.username.lower() if owner_profile is not None else target
+            profile_str = owner_profile.username.lower() if owner_profile is not None else str(target)
             return os.path.join(self._format_dirname(profile=profile_str, target=target),
                                 '{0}_{1}.{2}'.format(identifier, name_suffix, extension))
         else:
