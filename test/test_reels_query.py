@@ -8,12 +8,13 @@ sys.path.insert(0, os.getcwd())
 from instaloader import Instaloader
 from instaloader.exceptions import BadResponseException
 
-DOC_ID = "29460803340213850"
+DOC_ID = "29591637413831202"
 FRIENDLY_NAME = "PolarisProfileReelsTabContentQuery"
 FIRST_PAGE_VARIABLES = {
     "data": {"include_feed_video": True, "page_size": 12, "target_user_id": "12345"},
     "user_id": "12345",
-    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
+    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisFeaturesViewCountEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
 }
 CONNECTION = {
@@ -38,12 +39,20 @@ class TestReelsPage(unittest.TestCase):
 
         self.query.assert_called_once_with(DOC_ID, FIRST_PAGE_VARIABLES, friendly_name=FRIENDLY_NAME)
 
-    def test_later_pages_send_the_cursor(self):
-        self.loader.get_reels_page(12345, after="cursor")
+    def test_later_pages_send_the_web_app_connection_query(self):
+        self.assertEqual(self.loader.get_reels_page(12345, after="cursor"), CONNECTION)
 
-        self.assertEqual(
-            self.query.call_args.args[1],
-            {**FIRST_PAGE_VARIABLES, "after": "cursor", "first": 12},
+        self.query.assert_called_once_with(
+            "30449546781305106",
+            {
+                "after": "cursor",
+                "data": FIRST_PAGE_VARIABLES["data"],
+                "first": 6,
+                "showProductTagBadge": False,
+                "id": "12345",
+                **{k: v for k, v in FIRST_PAGE_VARIABLES.items() if k.startswith("__relay_internal__")},
+            },
+            friendly_name="PolarisProfileReelsTabContentQuery_connection",
         )
 
     def test_response_without_clips_connection_edges_raises(self):

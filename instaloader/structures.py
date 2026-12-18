@@ -17,7 +17,7 @@ from .nodeiterator import FrozenNodeIterator, NodeIterator
 from .sectioniterator import SectionIterator
 
 # PolarisProfilePostsQuery as sent by the web app; Instagram flags stale doc_id/variable combinations as spam.
-_PROFILE_POSTS_DOC_ID = "29255230140785580"
+_PROFILE_POSTS_DOC_ID = "29697783906507096"
 _PROFILE_POSTS_FRIENDLY_NAME = "PolarisProfilePostsQuery"
 # The "field_exception" error the profile posts query answers with for a deleted, renamed or never existing username,
 # and for some sessions when the account is private.
@@ -30,17 +30,29 @@ _PROFILE_POSTS_DATA = {
     "latest_reel_media": True,
 }
 _PROFILE_POSTS_RELAY_PROVIDERS = {
-    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
-    "__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
+    "__relay_internal__pv__PolarisFeaturesViewCountEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisSEOIsCrawlerrelayprovider": False,
     "__relay_internal__pv__PolarisThreadsStyleCommentsEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisReelsRecoDebugOverlayEnabledrelayprovider": False,
 }
+# The web app fetches every posts page after the first with this query. Its extra variables repeat provider values.
+_PROFILE_POSTS_NEXT_PAGE_DOC_ID = "29362587573390434"
+_PROFILE_POSTS_NEXT_PAGE_FRIENDLY_NAME = "PolarisProfilePostsTabContentQuery_connection"
+_PROFILE_POSTS_NEXT_PAGE_VARIABLES = {
+    "include_multi_captions":
+        _PROFILE_POSTS_RELAY_PROVIDERS["__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider"],
+    "pass_links_in_media_enabled":
+        _PROFILE_POSTS_RELAY_PROVIDERS["__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider"],
+    "pass_product_tag_indicator_enabled":
+        _PROFILE_POSTS_RELAY_PROVIDERS["__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider"],
+}
 # PolarisProfilePageContentQuery as sent by the web app. The stale doc_id 26672929172408668 gets
 # feedback_required spam blocks.
-_PROFILE_PAGE_DOC_ID = "29640223342312053"
+_PROFILE_PAGE_DOC_ID = "29442174885450179"
 _PROFILE_PAGE_FRIENDLY_NAME = "PolarisProfilePageContentQuery"
 _PROFILE_PAGE_RELAY_PROVIDERS = {
     "__relay_internal__pv__PolarisCannesGuardianExperienceEnabledrelayprovider": True,
@@ -48,7 +60,7 @@ _PROFILE_PAGE_RELAY_PROVIDERS = {
     "__relay_internal__pv__PolarisProfileInformTreatmentBannerEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisWebSchoolsEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisProfileRingsGradientEnabledrelayprovider": True,
-    "__relay_internal__pv__PolarisDSA16EntrypointEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisLegalReportEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisRepostsConsumptionEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
 }
@@ -64,11 +76,16 @@ def _profile_page_query(context: InstaloaderContext, user_id: Union[int, str]) -
 
 # PolarisStoriesV3ReelPageStandaloneQuery as sent by the web app. Logged-in sessions that use the
 # legacy reels_media query_hash instead get feedback_required spam blocks.
-_STORIES_DOC_ID = "39989351314045574"
+_STORIES_DOC_ID = "29794010376906065"
 _STORIES_FRIENDLY_NAME = "PolarisStoriesV3ReelPageStandaloneQuery"
 _STORIES_RELAY_PROVIDERS = {
     "__relay_internal__pv__PolarisCommunityNoteStoriesLabelEnabledrelayprovider": True,
+    "__relay_internal__pv__PolarisLegalReportEnabledrelayprovider": False,
 }
+# The logged-out web app's post query. Logged out, Instagram answers PolarisPostRootQuery with "Rate limit exceeded"
+# (since Nov 19, 2026) and this one with the post, as the same media item under if_not_gated_logged_out.
+_LOGGED_OUT_POST_DOC_ID = "29422440010712451"
+_LOGGED_OUT_POST_FRIENDLY_NAME = "PolarisLoggedOutDesktopWWWPostRootContentQuery"
 
 
 class PostSidecarNode(NamedTuple):
@@ -482,30 +499,45 @@ class Post:
 
     def _obtain_metadata(self):
         if not self._full_metadata_dict:
-            resp = self._context.doc_id_graphql_query(
-                "30100713172854205",
-                {
-                    "shortcode": self.shortcode,
-                    "include_longform_landscape_cover": False,
-                    "__relay_internal__pv__PolarisDSA16EntrypointEnabledrelayprovider": False,
-                    "__relay_internal__pv__PolarisAdDebugToolEnabledrelayprovider": False,
-                    "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
-                    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
-                    "__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider": False,
-                    "__relay_internal__pv__PolarisThreadsStyleCommentsEnabledrelayprovider": False,
-                    "__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider": True,
-                },
-                friendly_name="PolarisPostRootQuery",
-                web_api=not self._context.is_logged_in,
-            )
-            web_info = (resp.get("data") or {}).get("xdt_api__v1__media__shortcode__web_info") or {}
-            items = web_info.get("items")
-            if not items:
-                raise BadResponseException("Fetching Post metadata failed.")
-            self._full_metadata_dict = Post._normalize_post_data(items[0])
+            media = self._logged_in_media() if self._context.is_logged_in else self._logged_out_media()
+            self._full_metadata_dict = Post._normalize_post_data(media)
             if self.shortcode != self._full_metadata_dict['shortcode']:
                 self._node.update(self._full_metadata_dict)
                 raise PostChangedException
+
+    def _logged_in_media(self) -> Dict[str, Any]:
+        resp = self._context.doc_id_graphql_query(
+            "29895397723478587",
+            {
+                "shortcode": self.shortcode,
+                "include_longform_landscape_cover": False,
+                "__relay_internal__pv__PolarisLegalReportEnabledrelayprovider": False,
+                "__relay_internal__pv__PolarisAdDebugToolEnabledrelayprovider": False,
+                "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
+                "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+                "__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider": True,
+                "__relay_internal__pv__PolarisFeaturesViewCountEnabledrelayprovider": True,
+                "__relay_internal__pv__PolarisThreadsStyleCommentsEnabledrelayprovider": False,
+                "__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider": True,
+            },
+            friendly_name="PolarisPostRootQuery",
+        )
+        items = ((resp.get("data") or {}).get("xdt_api__v1__media__shortcode__web_info") or {}).get("items")
+        if not items:
+            raise BadResponseException("Fetching Post metadata failed: {}".format(resp.get("errors") or "no media"))
+        return items[0]
+
+    def _logged_out_media(self) -> Dict[str, Any]:
+        resp = self._context.doc_id_graphql_query(
+            _LOGGED_OUT_POST_DOC_ID,
+            {"media_id": str(Post.shortcode_to_mediaid(self.shortcode))},
+            friendly_name=_LOGGED_OUT_POST_FRIENDLY_NAME,
+            web_api=True,
+        )
+        media = ((resp.get("data") or {}).get("xig_polaris_media") or {}).get("if_not_gated_logged_out")
+        if not media:
+            raise BadResponseException("Fetching Post metadata failed: {}".format(resp.get("errors") or "no media"))
+        return media
 
     @property
     def _full_metadata(self) -> Dict[str, Any]:
@@ -1524,6 +1556,9 @@ class Profile:
             is_first=Profile._make_is_newest_checker(),
             doc_id=_PROFILE_POSTS_DOC_ID if logged_in else "7950326061742207",
             doc_id_friendly_name=_PROFILE_POSTS_FRIENDLY_NAME if logged_in else None,
+            next_page_doc_id=_PROFILE_POSTS_NEXT_PAGE_DOC_ID if logged_in else None,
+            next_page_friendly_name=_PROFILE_POSTS_NEXT_PAGE_FRIENDLY_NAME if logged_in else None,
+            next_page_variables=_PROFILE_POSTS_NEXT_PAGE_VARIABLES if logged_in else None,
             query_hash=None,
             first_data=(None if logged_in else self._metadata("edge_owner_to_timeline_media")),
         )

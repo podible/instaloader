@@ -27,9 +27,19 @@ from .structures import (Hashtag, Highlight, JsonExportable, Post, PostLocation,
                          load_structure_from_file, save_structure_to_file, PostSidecarNode, TitlePic,
                          _STORIES_DOC_ID, _STORIES_FRIENDLY_NAME, _STORIES_RELAY_PROVIDERS)
 
-_REELS_DOC_ID = "29460803340213850"
+_REELS_DOC_ID = "29591637413831202"
 _REELS_FRIENDLY_NAME = "PolarisProfileReelsTabContentQuery"
 _REELS_PAGE_SIZE = 12
+# The web app fetches every reels page after the first with this query, one grid row at a time: 3 reels at
+# the default zoom, 6 at the widest grid.
+_REELS_NEXT_PAGE_DOC_ID = "30449546781305106"
+_REELS_NEXT_PAGE_FRIENDLY_NAME = "PolarisProfileReelsTabContentQuery_connection"
+_REELS_NEXT_PAGE_FIRST = 6
+_REELS_RELAY_PROVIDERS = {
+    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisFeaturesViewCountEnabledrelayprovider": True,
+    "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
+}
 
 
 def _get_config_dir() -> str:
@@ -293,7 +303,7 @@ class Instaloader:
                  iphone_support: bool = True,
                  title_pattern: Optional[str] = None,
                  sanitize_paths: bool = False,
-                 proxies: Optional[dict[str]] = None):
+                 proxies: Optional[dict[str, str]] = None):
 
         self.context = InstaloaderContext(sleep, quiet, user_agent, max_connection_attempts,
                                           request_timeout, rate_controller, fatal_status_codes,
@@ -594,7 +604,7 @@ class Instaloader:
         if ((format_string_contains_key(self.dirname_pattern, 'profile') or
              format_string_contains_key(self.dirname_pattern, 'target') or
              format_string_contains_key(self.dirname_pattern, 'target_base'))):
-            profile_str = owner_profile.username.lower() if owner_profile is not None else target
+            profile_str = owner_profile.username.lower() if owner_profile is not None else str(target)
             return os.path.join(self._format_dirname(profile=profile_str, target=target),
                                 '{0}_{1}.{2}'.format(identifier, name_suffix, extension))
         else:
@@ -926,15 +936,19 @@ class Instaloader:
         :param after: ``page_info.end_cursor`` of the previous page, or None for the first page.
         :raises BadResponseException: If the response has no clips connection, usually because the doc_id went stale.
         """
-        variables: Dict[str, Any] = {
-            "data": {"include_feed_video": True, "page_size": _REELS_PAGE_SIZE, "target_user_id": str(userid)},
-            "user_id": str(userid),
-            "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
-            "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
-        }
-        if after is not None:
-            variables.update(after=after, first=_REELS_PAGE_SIZE)
-        response = self.context.doc_id_graphql_query(_REELS_DOC_ID, variables, friendly_name=_REELS_FRIENDLY_NAME)
+        data = {"include_feed_video": True, "page_size": _REELS_PAGE_SIZE, "target_user_id": str(userid)}
+        if after is None:
+            doc_id, friendly_name = _REELS_DOC_ID, _REELS_FRIENDLY_NAME
+            variables: Dict[str, Any] = {"data": data, "user_id": str(userid), **_REELS_RELAY_PROVIDERS}
+        else:
+            doc_id, friendly_name = _REELS_NEXT_PAGE_DOC_ID, _REELS_NEXT_PAGE_FRIENDLY_NAME
+            variables = {
+                "after": after, "data": data, "first": _REELS_NEXT_PAGE_FIRST,
+                "showProductTagBadge":
+                    _REELS_RELAY_PROVIDERS["__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider"],
+                "id": str(userid), **_REELS_RELAY_PROVIDERS,
+            }
+        response = self.context.doc_id_graphql_query(doc_id, variables, friendly_name=friendly_name)
         connection = ((response.get("data") or {}).get("fetch__XDTUserDict") or {}).get("clips_connection")
         if not connection or not isinstance(connection.get("edges"), list):
             raise BadResponseException("reels response has no fetch__XDTUserDict.clips_connection edges: {}"
