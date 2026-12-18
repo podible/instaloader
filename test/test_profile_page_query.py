@@ -7,7 +7,7 @@ sys.path.insert(0, os.getcwd())
 
 from instaloader.structures import Profile
 
-DOC_ID = "29640223342312053"
+DOC_ID = "29442174885450179"
 FRIENDLY_NAME = "PolarisProfilePageContentQuery"
 EXPECTED_VARIABLES = {
     "enable_integrity_filters": True,
@@ -17,7 +17,7 @@ EXPECTED_VARIABLES = {
     "__relay_internal__pv__PolarisProfileInformTreatmentBannerEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisWebSchoolsEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisProfileRingsGradientEnabledrelayprovider": True,
-    "__relay_internal__pv__PolarisDSA16EntrypointEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisLegalReportEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisRepostsConsumptionEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
 }

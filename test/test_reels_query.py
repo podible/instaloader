@@ -13,7 +13,7 @@ FRIENDLY_NAME = "PolarisProfileReelsTabContentQuery"
 FIRST_PAGE_VARIABLES = {
     "data": {"include_feed_video": True, "page_size": 12, "target_user_id": "12345"},
     "user_id": "12345",
-    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
+    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
 }
 CONNECTION = {

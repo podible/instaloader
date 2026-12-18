@@ -9,7 +9,7 @@ sys.path.insert(0, os.getcwd())
 from instaloader import Instaloader
 from instaloader.structures import Profile
 
-DOC_ID = "39989351314045574"
+DOC_ID = "29794010376906065"
 FRIENDLY_NAME = "PolarisStoriesV3ReelPageStandaloneQuery"
 
 
@@ -66,7 +66,8 @@ class TestStoriesQuery(unittest.TestCase):
         self.query.assert_called_once_with(
             DOC_ID,
             {"reel_ids_arr": ["787132"],
-             "__relay_internal__pv__PolarisCommunityNoteStoriesLabelEnabledrelayprovider": True},
+             "__relay_internal__pv__PolarisCommunityNoteStoriesLabelEnabledrelayprovider": True,
+             "__relay_internal__pv__PolarisLegalReportEnabledrelayprovider": False},
             friendly_name=FRIENDLY_NAME,
         )
         self.loader.context.graphql_query.assert_not_called()

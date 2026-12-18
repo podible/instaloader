@@ -929,7 +929,7 @@ class Instaloader:
         variables: Dict[str, Any] = {
             "data": {"include_feed_video": True, "page_size": _REELS_PAGE_SIZE, "target_user_id": str(userid)},
             "user_id": str(userid),
-            "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
+            "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
             "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
         }
         if after is not None:
