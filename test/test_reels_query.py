@@ -8,12 +8,13 @@ sys.path.insert(0, os.getcwd())
 from instaloader import Instaloader
 from instaloader.exceptions import BadResponseException
 
-DOC_ID = "29460803340213850"
+DOC_ID = "29591637413831202"
 FRIENDLY_NAME = "PolarisProfileReelsTabContentQuery"
 FIRST_PAGE_VARIABLES = {
     "data": {"include_feed_video": True, "page_size": 12, "target_user_id": "12345"},
     "user_id": "12345",
     "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisFeaturesViewCountEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
 }
 CONNECTION = {

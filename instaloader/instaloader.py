@@ -27,7 +27,7 @@ from .structures import (Hashtag, Highlight, JsonExportable, Post, PostLocation,
                          load_structure_from_file, save_structure_to_file, PostSidecarNode, TitlePic,
                          _STORIES_DOC_ID, _STORIES_FRIENDLY_NAME, _STORIES_RELAY_PROVIDERS)
 
-_REELS_DOC_ID = "29460803340213850"
+_REELS_DOC_ID = "29591637413831202"
 _REELS_FRIENDLY_NAME = "PolarisProfileReelsTabContentQuery"
 _REELS_PAGE_SIZE = 12
 
@@ -930,6 +930,7 @@ class Instaloader:
             "data": {"include_feed_video": True, "page_size": _REELS_PAGE_SIZE, "target_user_id": str(userid)},
             "user_id": str(userid),
             "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+            "__relay_internal__pv__PolarisFeaturesViewCountEnabledrelayprovider": True,
             "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
         }
         if after is not None:
