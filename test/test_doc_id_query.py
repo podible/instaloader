@@ -164,27 +164,31 @@ class TestDocIdQuery(unittest.TestCase):
 
 
 class TestPostMetadataEndpoint(unittest.TestCase):
-    def _queried_with(self, username):
+    def _context(self, username, response):
         context = InstaloaderContext(sleep=False, quiet=True)
         context.username = username
-        context.doc_id_graphql_query = MagicMock(return_value={
-            "data": {"xdt_api__v1__media__shortcode__web_info": {"items": [MEDIA]}}})
+        context.doc_id_graphql_query = MagicMock(return_value=response)
+        return context
 
-        Post(context, {"shortcode": "abc"})._obtain_metadata()
+    def test_logged_out_post_uses_the_logged_out_query(self):
+        context = self._context(None, {"data": {"xig_polaris_media": {"if_not_gated_logged_out": MEDIA}}})
 
-        return context.doc_id_graphql_query.call_args.kwargs
+        post = Post.from_shortcode(context, "abc")
 
-    def test_logged_out_post_query_uses_the_web_api(self):
-        self.assertEqual(
-            self._queried_with(None),
-            {"friendly_name": "PolarisPostRootQuery", "web_api": True},
+        context.doc_id_graphql_query.assert_called_once_with(
+            "29422440010712451",
+            {"media_id": str(Post.shortcode_to_mediaid("abc"))},
+            friendly_name="PolarisLoggedOutDesktopWWWPostRootContentQuery",
+            web_api=True,
         )
+        self.assertEqual((post.owner_username, post.likes, post.comments), ("owner", 5, 2))
 
     def test_logged_in_post_query_keeps_graphql_query(self):
-        self.assertEqual(
-            self._queried_with("acct"),
-            {"friendly_name": "PolarisPostRootQuery", "web_api": False},
-        )
+        context = self._context("acct", {"data": {"xdt_api__v1__media__shortcode__web_info": {"items": [MEDIA]}}})
+
+        Post.from_shortcode(context, "abc")
+
+        self.assertEqual(context.doc_id_graphql_query.call_args.kwargs, {"friendly_name": "PolarisPostRootQuery"})
 
 
 if __name__ == "__main__":

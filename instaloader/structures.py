@@ -71,6 +71,10 @@ _STORIES_RELAY_PROVIDERS = {
     "__relay_internal__pv__PolarisCommunityNoteStoriesLabelEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisLegalReportEnabledrelayprovider": False,
 }
+# The logged-out web app's post query. Logged out, Instagram answers PolarisPostRootQuery with "Rate limit exceeded"
+# (since Nov 19, 2026) and this one with the post, as the same media item under if_not_gated_logged_out.
+_LOGGED_OUT_POST_DOC_ID = "29422440010712451"
+_LOGGED_OUT_POST_FRIENDLY_NAME = "PolarisLoggedOutDesktopWWWPostRootContentQuery"
 
 
 class PostSidecarNode(NamedTuple):
@@ -484,31 +488,45 @@ class Post:
 
     def _obtain_metadata(self):
         if not self._full_metadata_dict:
-            resp = self._context.doc_id_graphql_query(
-                "29895397723478587",
-                {
-                    "shortcode": self.shortcode,
-                    "include_longform_landscape_cover": False,
-                    "__relay_internal__pv__PolarisLegalReportEnabledrelayprovider": False,
-                    "__relay_internal__pv__PolarisAdDebugToolEnabledrelayprovider": False,
-                    "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
-                    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
-                    "__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider": True,
-                    "__relay_internal__pv__PolarisFeaturesViewCountEnabledrelayprovider": True,
-                    "__relay_internal__pv__PolarisThreadsStyleCommentsEnabledrelayprovider": False,
-                    "__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider": True,
-                },
-                friendly_name="PolarisPostRootQuery",
-                web_api=not self._context.is_logged_in,
-            )
-            web_info = (resp.get("data") or {}).get("xdt_api__v1__media__shortcode__web_info") or {}
-            items = web_info.get("items")
-            if not items:
-                raise BadResponseException("Fetching Post metadata failed.")
-            self._full_metadata_dict = Post._normalize_post_data(items[0])
+            media = self._logged_in_media() if self._context.is_logged_in else self._logged_out_media()
+            self._full_metadata_dict = Post._normalize_post_data(media)
             if self.shortcode != self._full_metadata_dict['shortcode']:
                 self._node.update(self._full_metadata_dict)
                 raise PostChangedException
+
+    def _logged_in_media(self) -> Dict[str, Any]:
+        resp = self._context.doc_id_graphql_query(
+            "29895397723478587",
+            {
+                "shortcode": self.shortcode,
+                "include_longform_landscape_cover": False,
+                "__relay_internal__pv__PolarisLegalReportEnabledrelayprovider": False,
+                "__relay_internal__pv__PolarisAdDebugToolEnabledrelayprovider": False,
+                "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
+                "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+                "__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider": True,
+                "__relay_internal__pv__PolarisFeaturesViewCountEnabledrelayprovider": True,
+                "__relay_internal__pv__PolarisThreadsStyleCommentsEnabledrelayprovider": False,
+                "__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider": True,
+            },
+            friendly_name="PolarisPostRootQuery",
+        )
+        items = ((resp.get("data") or {}).get("xdt_api__v1__media__shortcode__web_info") or {}).get("items")
+        if not items:
+            raise BadResponseException("Fetching Post metadata failed: {}".format(resp.get("errors") or "no media"))
+        return items[0]
+
+    def _logged_out_media(self) -> Dict[str, Any]:
+        resp = self._context.doc_id_graphql_query(
+            _LOGGED_OUT_POST_DOC_ID,
+            {"media_id": str(Post.shortcode_to_mediaid(self.shortcode))},
+            friendly_name=_LOGGED_OUT_POST_FRIENDLY_NAME,
+            web_api=True,
+        )
+        media = ((resp.get("data") or {}).get("xig_polaris_media") or {}).get("if_not_gated_logged_out")
+        if not media:
+            raise BadResponseException("Fetching Post metadata failed: {}".format(resp.get("errors") or "no media"))
+        return media
 
     @property
     def _full_metadata(self) -> Dict[str, Any]:
