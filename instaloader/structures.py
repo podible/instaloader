@@ -39,6 +39,17 @@ _PROFILE_POSTS_RELAY_PROVIDERS = {
     "__relay_internal__pv__PolarisThreadsStyleCommentsEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisReelsRecoDebugOverlayEnabledrelayprovider": False,
 }
+# The web app fetches every posts page after the first with this query. Its extra variables repeat provider values.
+_PROFILE_POSTS_NEXT_PAGE_DOC_ID = "29362587573390434"
+_PROFILE_POSTS_NEXT_PAGE_FRIENDLY_NAME = "PolarisProfilePostsTabContentQuery_connection"
+_PROFILE_POSTS_NEXT_PAGE_VARIABLES = {
+    "include_multi_captions":
+        _PROFILE_POSTS_RELAY_PROVIDERS["__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider"],
+    "pass_links_in_media_enabled":
+        _PROFILE_POSTS_RELAY_PROVIDERS["__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider"],
+    "pass_product_tag_indicator_enabled":
+        _PROFILE_POSTS_RELAY_PROVIDERS["__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider"],
+}
 # PolarisProfilePageContentQuery as sent by the web app. The stale doc_id 26672929172408668 gets
 # feedback_required spam blocks.
 _PROFILE_PAGE_DOC_ID = "29442174885450179"
@@ -1545,6 +1556,9 @@ class Profile:
             is_first=Profile._make_is_newest_checker(),
             doc_id=_PROFILE_POSTS_DOC_ID if logged_in else "7950326061742207",
             doc_id_friendly_name=_PROFILE_POSTS_FRIENDLY_NAME if logged_in else None,
+            next_page_doc_id=_PROFILE_POSTS_NEXT_PAGE_DOC_ID if logged_in else None,
+            next_page_friendly_name=_PROFILE_POSTS_NEXT_PAGE_FRIENDLY_NAME if logged_in else None,
+            next_page_variables=_PROFILE_POSTS_NEXT_PAGE_VARIABLES if logged_in else None,
             query_hash=None,
             first_data=(None if logged_in else self._metadata("edge_owner_to_timeline_media")),
         )

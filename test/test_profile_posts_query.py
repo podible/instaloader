@@ -126,7 +126,7 @@ class TestProfilePostsQuery(unittest.TestCase):
                     Profile.from_username(self.context, "natgeo")
                 self.assertNotIsInstance(raised.exception, ProfileUnavailableException)
 
-    def test_logged_in_get_posts_sends_current_query_on_every_page(self):
+    def test_logged_in_get_posts_sends_the_web_app_queries(self):
         profile = Profile(self.context, {"username": "natgeo", "id": "1"})
         profile._has_full_metadata = True
         self.query.side_effect = [timeline([], end_cursor="cursor-1"), timeline([])]
@@ -135,11 +135,16 @@ class TestProfilePostsQuery(unittest.TestCase):
 
         first, second = self.query.call_args_list
         self.assertEqual(first.args[:2], (DOC_ID, EXPECTED_VARIABLES))
+        self.assertEqual(first.kwargs["friendly_name"], FRIENDLY_NAME)
         self.assertEqual(
             second.args[:2],
-            (DOC_ID, {**EXPECTED_VARIABLES, "after": "cursor-1", "before": None, "first": 12, "last": None}),
+            ("29362587573390434", {
+                **EXPECTED_VARIABLES, "after": "cursor-1", "before": None, "first": 12, "last": None,
+                "include_multi_captions": True, "pass_links_in_media_enabled": True,
+                "pass_product_tag_indicator_enabled": False,
+            }),
         )
-        self.assertEqual([call.kwargs["friendly_name"] for call in (first, second)], [FRIENDLY_NAME] * 2)
+        self.assertEqual(second.kwargs["friendly_name"], "PolarisProfilePostsTabContentQuery_connection")
 
     def test_anonymous_get_posts_keeps_legacy_query(self):
         self.context.is_logged_in = False

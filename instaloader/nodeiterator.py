@@ -84,11 +84,18 @@ class NodeIterator(Iterator[T]):
                  first_data: Optional[Dict[str, Any]] = None,
                  is_first: Optional[Callable[[T, Optional[T]], bool]] = None,
                  doc_id: Optional[str] = None,
-                 doc_id_friendly_name: Optional[str] = None):
+                 doc_id_friendly_name: Optional[str] = None,
+                 next_page_doc_id: Optional[str] = None,
+                 next_page_friendly_name: Optional[str] = None,
+                 next_page_variables: Optional[Dict[str, Any]] = None):
         self._context = context
         self._query_hash = query_hash
         self._doc_id = doc_id
         self._doc_id_friendly_name = doc_id_friendly_name
+        # The web app fetches every page after the first with a separate "_connection" query.
+        self._next_page_doc_id = next_page_doc_id
+        self._next_page_friendly_name = next_page_friendly_name or doc_id_friendly_name
+        self._next_page_variables = next_page_variables or {}
         self._edge_extractor = edge_extractor
         self._node_wrapper = node_wrapper
         self._query_variables = query_variables if query_variables is not None else {}
@@ -112,15 +119,15 @@ class NodeIterator(Iterator[T]):
 
     def _query_doc_id(self, doc_id: str, after: Optional[str] = None) -> Dict:
         pagination_variables: Dict[str, Any] = {}
+        friendly_name = self._doc_id_friendly_name
         if after is not None:
-            pagination_variables['after'] = after
-            pagination_variables['before'] = None
-            pagination_variables['first'] = 12
-            pagination_variables['last'] = None
+            doc_id, friendly_name = self._next_page_doc_id or doc_id, self._next_page_friendly_name
+            pagination_variables = {'after': after, 'before': None, 'first': 12, 'last': None,
+                                    **self._next_page_variables}
         data = self._edge_extractor(
             self._context.doc_id_graphql_query(
                 doc_id, {**self._query_variables, **pagination_variables}, self._query_referer,
-                friendly_name=self._doc_id_friendly_name,
+                friendly_name=friendly_name,
             )
         )
         self._best_before = datetime.now() + NodeIterator._shelf_life
