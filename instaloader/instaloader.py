@@ -36,7 +36,7 @@ _REELS_NEXT_PAGE_DOC_ID = "30449546781305106"
 _REELS_NEXT_PAGE_FRIENDLY_NAME = "PolarisProfileReelsTabContentQuery_connection"
 _REELS_NEXT_PAGE_FIRST = 6
 _REELS_RELAY_PROVIDERS = {
-    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisFeaturesViewCountEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
 }

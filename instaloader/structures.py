@@ -17,7 +17,7 @@ from .nodeiterator import FrozenNodeIterator, NodeIterator
 from .sectioniterator import SectionIterator
 
 # PolarisProfilePostsQuery as sent by the web app; Instagram flags stale doc_id/variable combinations as spam.
-_PROFILE_POSTS_DOC_ID = "29697783906507096"
+_PROFILE_POSTS_DOC_ID = "29516884687930492"
 _PROFILE_POSTS_FRIENDLY_NAME = "PolarisProfilePostsQuery"
 # The "field_exception" error the profile posts query answers with for a deleted, renamed or never existing username,
 # and for some sessions when the account is private.
@@ -30,7 +30,7 @@ _PROFILE_POSTS_DATA = {
     "latest_reel_media": True,
 }
 _PROFILE_POSTS_RELAY_PROVIDERS = {
-    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
@@ -40,7 +40,7 @@ _PROFILE_POSTS_RELAY_PROVIDERS = {
     "__relay_internal__pv__PolarisReelsRecoDebugOverlayEnabledrelayprovider": False,
 }
 # The web app fetches every posts page after the first with this query. Its extra variables repeat provider values.
-_PROFILE_POSTS_NEXT_PAGE_DOC_ID = "29362587573390434"
+_PROFILE_POSTS_NEXT_PAGE_DOC_ID = "29449724954648667"
 _PROFILE_POSTS_NEXT_PAGE_FRIENDLY_NAME = "PolarisProfilePostsTabContentQuery_connection"
 _PROFILE_POSTS_NEXT_PAGE_VARIABLES = {
     "include_multi_captions":
@@ -507,14 +507,14 @@ class Post:
 
     def _logged_in_media(self) -> Dict[str, Any]:
         resp = self._context.doc_id_graphql_query(
-            "29895397723478587",
+            "29878971921787941",
             {
                 "shortcode": self.shortcode,
                 "include_longform_landscape_cover": False,
                 "__relay_internal__pv__PolarisLegalReportEnabledrelayprovider": False,
                 "__relay_internal__pv__PolarisAdDebugToolEnabledrelayprovider": False,
                 "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
-                "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+                "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
                 "__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider": True,
                 "__relay_internal__pv__PolarisFeaturesViewCountEnabledrelayprovider": True,
                 "__relay_internal__pv__PolarisThreadsStyleCommentsEnabledrelayprovider": False,
