@@ -17,7 +17,7 @@ from .nodeiterator import FrozenNodeIterator, NodeIterator
 from .sectioniterator import SectionIterator
 
 # PolarisProfilePostsQuery as sent by the web app; Instagram flags stale doc_id/variable combinations as spam.
-_PROFILE_POSTS_DOC_ID = "29697783906507096"
+_PROFILE_POSTS_DOC_ID = "29516884687930492"
 _PROFILE_POSTS_FRIENDLY_NAME = "PolarisProfilePostsQuery"
 # The "field_exception" error the profile posts query answers with for a deleted, renamed or never existing username,
 # and for some sessions when the account is private.
@@ -30,7 +30,7 @@ _PROFILE_POSTS_DATA = {
     "latest_reel_media": True,
 }
 _PROFILE_POSTS_RELAY_PROVIDERS = {
-    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
@@ -40,7 +40,7 @@ _PROFILE_POSTS_RELAY_PROVIDERS = {
     "__relay_internal__pv__PolarisReelsRecoDebugOverlayEnabledrelayprovider": False,
 }
 # The web app fetches every posts page after the first with this query. Its extra variables repeat provider values.
-_PROFILE_POSTS_NEXT_PAGE_DOC_ID = "29362587573390434"
+_PROFILE_POSTS_NEXT_PAGE_DOC_ID = "29449724954648667"
 _PROFILE_POSTS_NEXT_PAGE_FRIENDLY_NAME = "PolarisProfilePostsTabContentQuery_connection"
 _PROFILE_POSTS_NEXT_PAGE_VARIABLES = {
     "include_multi_captions":
@@ -507,14 +507,14 @@ class Post:
 
     def _logged_in_media(self) -> Dict[str, Any]:
         resp = self._context.doc_id_graphql_query(
-            "29895397723478587",
+            "29878971921787941",
             {
                 "shortcode": self.shortcode,
                 "include_longform_landscape_cover": False,
                 "__relay_internal__pv__PolarisLegalReportEnabledrelayprovider": False,
                 "__relay_internal__pv__PolarisAdDebugToolEnabledrelayprovider": False,
                 "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
-                "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+                "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
                 "__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider": True,
                 "__relay_internal__pv__PolarisFeaturesViewCountEnabledrelayprovider": True,
                 "__relay_internal__pv__PolarisThreadsStyleCommentsEnabledrelayprovider": False,
@@ -1263,18 +1263,9 @@ class Profile:
                     raise ProfileNotExistsException('Profile {} does not exist.'.format(self.username))
                 self._node = self._normalize_profile_data(user_data)
                 self._has_full_metadata = True
-        except (QueryReturnedNotFoundException, KeyError, ConnectionException) as err:
-            top_search_results = TopSearchResults(self._context, self.username)
-            similar_profiles = [profile.username for profile in top_search_results.get_profiles()]
-            if similar_profiles:
-                if self.username in similar_profiles:
-                    raise ProfileNotExistsException(
-                        f"Profile {self.username} seems to exist, but could not be loaded.") from err
-                raise ProfileNotExistsException('Profile {} does not exist.\nThe most similar profile{}: {}.'
-                                                .format(self.username,
-                                                        's are' if len(similar_profiles) > 1 else ' is',
-                                                        ', '.join(similar_profiles[0:5]))) from err
-            raise ProfileNotExistsException('Profile {} does not exist.'.format(self.username)) from err
+        except (QueryReturnedNotFoundException, KeyError) as err:
+            # The web/search/topsearch/ fallback that used to look for similar profiles here now answers 404.
+            raise ProfileNotExistsException('Profile {} could not be loaded.'.format(self.username)) from err
 
     def _normalize_profile_data(self, user_data: Dict[str, Any]) -> Dict[str, Any]:
         """Normalize PolarisProfilePageContentQuery response to match legacy format."""

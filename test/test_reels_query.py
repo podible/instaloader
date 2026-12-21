@@ -13,7 +13,7 @@ FRIENDLY_NAME = "PolarisProfileReelsTabContentQuery"
 FIRST_PAGE_VARIABLES = {
     "data": {"include_feed_video": True, "page_size": 12, "target_user_id": "12345"},
     "user_id": "12345",
-    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisFeaturesViewCountEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
 }
@@ -48,7 +48,7 @@ class TestReelsPage(unittest.TestCase):
                 "after": "cursor",
                 "data": FIRST_PAGE_VARIABLES["data"],
                 "first": 6,
-                "showProductTagBadge": False,
+                "showProductTagBadge": True,
                 "id": "12345",
                 **{k: v for k, v in FIRST_PAGE_VARIABLES.items() if k.startswith("__relay_internal__")},
             },

@@ -10,7 +10,7 @@ from instaloader.exceptions import (ConnectionException, ProfileNoPostsException
 from instaloader.structures import Profile
 
 CONNECTION = "xdt_api__v1__feed__user_timeline_graphql_connection"
-DOC_ID = "29697783906507096"
+DOC_ID = "29516884687930492"
 FRIENDLY_NAME = "PolarisProfilePostsQuery"
 EXPECTED_VARIABLES = {
     "data": {
@@ -21,7 +21,7 @@ EXPECTED_VARIABLES = {
         "latest_reel_media": True,
     },
     "username": "natgeo",
-    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisLinksInMediaEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider": True,
     "__relay_internal__pv__PolarisShortDramaEnabledrelayprovider": True,
@@ -138,10 +138,10 @@ class TestProfilePostsQuery(unittest.TestCase):
         self.assertEqual(first.kwargs["friendly_name"], FRIENDLY_NAME)
         self.assertEqual(
             second.args[:2],
-            ("29362587573390434", {
+            ("29449724954648667", {
                 **EXPECTED_VARIABLES, "after": "cursor-1", "before": None, "first": 12, "last": None,
                 "include_multi_captions": True, "pass_links_in_media_enabled": True,
-                "pass_product_tag_indicator_enabled": False,
+                "pass_product_tag_indicator_enabled": True,
             }),
         )
         self.assertEqual(second.kwargs["friendly_name"], "PolarisProfilePostsTabContentQuery_connection")
