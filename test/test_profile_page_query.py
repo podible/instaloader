@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 
 sys.path.insert(0, os.getcwd())
 
+from instaloader.exceptions import ConnectionException, ProfileNotExistsException
 from instaloader.structures import Profile
 
 DOC_ID = "29442174885450179"
@@ -74,6 +75,25 @@ class TestProfilePageQuery(unittest.TestCase):
 
         self.assertEqual((profile.username, profile.userid), ("dimablackmetal", 80198986389))
         self.query.assert_called_once_with(DOC_ID, EXPECTED_VARIABLES, friendly_name=FRIENDLY_NAME)
+
+    def test_metadata_failure_in_transit_raises_the_connection_error(self):
+        self.query.side_effect = ConnectionException("JSON Query to graphql/query: Unable to connect to proxy")
+        profile = Profile(self.context, {"username": "dimablackmetal", "id": "80198986389"})
+
+        with self.assertRaises(ConnectionException):
+            _ = profile.biography
+
+        self.query.assert_called_once()
+        self.context.get_json.assert_not_called()
+
+    def test_metadata_without_data_raises_profile_not_exists(self):
+        self.query.return_value = None
+        profile = Profile(self.context, {"username": "dimablackmetal", "id": "80198986389"})
+
+        with self.assertRaisesRegex(ProfileNotExistsException, "dimablackmetal could not be loaded"):
+            _ = profile.biography
+
+        self.context.get_json.assert_not_called()
 
 
 if __name__ == "__main__":
