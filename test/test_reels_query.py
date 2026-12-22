@@ -8,7 +8,7 @@ sys.path.insert(0, os.getcwd())
 from instaloader import Instaloader
 from instaloader.exceptions import BadResponseException
 
-DOC_ID = "29591637413831202"
+DOC_ID = "29734430936189335"
 FRIENDLY_NAME = "PolarisProfileReelsTabContentQuery"
 FIRST_PAGE_VARIABLES = {
     "data": {"include_feed_video": True, "page_size": 12, "target_user_id": "12345"},
@@ -43,7 +43,7 @@ class TestReelsPage(unittest.TestCase):
         self.assertEqual(self.loader.get_reels_page(12345, after="cursor"), CONNECTION)
 
         self.query.assert_called_once_with(
-            "30449546781305106",
+            "29525268360434277",
             {
                 "after": "cursor",
                 "data": FIRST_PAGE_VARIABLES["data"],

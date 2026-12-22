@@ -27,12 +27,12 @@ from .structures import (Hashtag, Highlight, JsonExportable, Post, PostLocation,
                          load_structure_from_file, save_structure_to_file, PostSidecarNode, TitlePic,
                          _STORIES_DOC_ID, _STORIES_FRIENDLY_NAME, _STORIES_RELAY_PROVIDERS)
 
-_REELS_DOC_ID = "29591637413831202"
+_REELS_DOC_ID = "29734430936189335"
 _REELS_FRIENDLY_NAME = "PolarisProfileReelsTabContentQuery"
 _REELS_PAGE_SIZE = 12
 # The web app fetches every reels page after the first with this query, one grid row at a time: 3 reels at
 # the default zoom, 6 at the widest grid.
-_REELS_NEXT_PAGE_DOC_ID = "30449546781305106"
+_REELS_NEXT_PAGE_DOC_ID = "29525268360434277"
 _REELS_NEXT_PAGE_FRIENDLY_NAME = "PolarisProfileReelsTabContentQuery_connection"
 _REELS_NEXT_PAGE_FIRST = 6
 _REELS_RELAY_PROVIDERS = {

@@ -17,7 +17,7 @@ from .nodeiterator import FrozenNodeIterator, NodeIterator
 from .sectioniterator import SectionIterator
 
 # PolarisProfilePostsQuery as sent by the web app; Instagram flags stale doc_id/variable combinations as spam.
-_PROFILE_POSTS_DOC_ID = "29516884687930492"
+_PROFILE_POSTS_DOC_ID = "40827586396888500"
 _PROFILE_POSTS_FRIENDLY_NAME = "PolarisProfilePostsQuery"
 # The "field_exception" error the profile posts query answers with for a deleted, renamed or never existing username,
 # and for some sessions when the account is private.
@@ -38,9 +38,10 @@ _PROFILE_POSTS_RELAY_PROVIDERS = {
     "__relay_internal__pv__PolarisSEOIsCrawlerrelayprovider": False,
     "__relay_internal__pv__PolarisThreadsStyleCommentsEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisReelsRecoDebugOverlayEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisIsMobileWebrelayprovider": False,
 }
 # The web app fetches every posts page after the first with this query. Its extra variables repeat provider values.
-_PROFILE_POSTS_NEXT_PAGE_DOC_ID = "29449724954648667"
+_PROFILE_POSTS_NEXT_PAGE_DOC_ID = "30125870317005982"
 _PROFILE_POSTS_NEXT_PAGE_FRIENDLY_NAME = "PolarisProfilePostsTabContentQuery_connection"
 _PROFILE_POSTS_NEXT_PAGE_VARIABLES = {
     "include_multi_captions":
@@ -507,7 +508,7 @@ class Post:
 
     def _logged_in_media(self) -> Dict[str, Any]:
         resp = self._context.doc_id_graphql_query(
-            "29878971921787941",
+            "30011943368442339",
             {
                 "shortcode": self.shortcode,
                 "include_longform_landscape_cover": False,

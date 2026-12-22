@@ -10,7 +10,7 @@ from instaloader.exceptions import (ConnectionException, ProfileNoPostsException
 from instaloader.structures import Profile
 
 CONNECTION = "xdt_api__v1__feed__user_timeline_graphql_connection"
-DOC_ID = "29516884687930492"
+DOC_ID = "40827586396888500"
 FRIENDLY_NAME = "PolarisProfilePostsQuery"
 EXPECTED_VARIABLES = {
     "data": {
@@ -29,6 +29,7 @@ EXPECTED_VARIABLES = {
     "__relay_internal__pv__PolarisSEOIsCrawlerrelayprovider": False,
     "__relay_internal__pv__PolarisThreadsStyleCommentsEnabledrelayprovider": False,
     "__relay_internal__pv__PolarisReelsRecoDebugOverlayEnabledrelayprovider": False,
+    "__relay_internal__pv__PolarisIsMobileWebrelayprovider": False,
 }
 
 
@@ -138,7 +139,7 @@ class TestProfilePostsQuery(unittest.TestCase):
         self.assertEqual(first.kwargs["friendly_name"], FRIENDLY_NAME)
         self.assertEqual(
             second.args[:2],
-            ("29449724954648667", {
+            ("30125870317005982", {
                 **EXPECTED_VARIABLES, "after": "cursor-1", "before": None, "first": 12, "last": None,
                 "include_multi_captions": True, "pass_links_in_media_enabled": True,
                 "pass_product_tag_indicator_enabled": True,
